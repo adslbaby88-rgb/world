@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人間六十四卦 — 每個人，都活在自己的卦裡</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #1a1208;
+  --paper: #f5f0e8;
+  --gold: #b8860b;
+  --gold-light: #d4a017;
+  --rust: #8b3a0f;
+  --mist: #e8e0d0;
+  --deep: #2c1a08;
+  --faded: #9b8878;
+  --accent: #c0392b;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: 'Noto Serif TC', serif;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* ── NOISE TEXTURE ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.6;
+}
+
+/* ── LOADING ── */
+#loader {
+  position: fixed; inset: 0;
+  background: var(--deep);
+  z-index: 9999;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+#loader.hidden { opacity: 0; visibility: hidden; }
+.loader-hex {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: clamp(3rem, 8vw, 6rem);
+  color: var(--gold);
+  letter-spacing: 0.3em;
+  animation: pulse-glow 2s ease-in-out infinite;
+}
+.loader-text {
+  color: var(--faded);
+  font-size: 0.85rem;
+  letter-spacing: 0.4em;
+  margin-top: 1.5rem;
+  animation: fade-in-up 1s ease forwards 0.5s;
+  opacity: 0;
+}
+@keyframes pulse-glow {
+  0%,100% { text-shadow: 0 0 20px rgba(184,134,11,0.4); }
+  50% { text-shadow: 0 0 40px rgba(184,134,11,0.8), 0 0 80px rgba(184,134,11,0.3); }
+}
+@keyframes fade-in-up {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── NAVBAR ── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 500;
+  padding: 1.2rem 3rem;
+  display: flex; align-items: center; justify-content: space-between;
+  background: rgba(245,240,232,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(184,134,11,0.2);
+  transition: all 0.3s ease;
+}
+nav.scrolled {
+  padding: 0.8rem 3rem;
+  box-shadow: 0 2px 20px rgba(26,18,8,0.08);
+}
+.nav-logo {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: 1.4rem;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  text-decoration: none;
+}
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a {
+  color: var(--faded);
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.2em;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--gold); }
+
+.hamburger {
+  display: none;
+  flex-direction: column; gap: 5px; cursor: pointer;
+  background: none; border: none; padding: 4px;
+}
+.hamburger span {
+  display: block; width: 24px; height: 2px;
+  background: var(--ink); transition: all 0.3s ease;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none;
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+  background: var(--deep); z-index: 400;
+  flex-direction: column; align-items: center; justify-content: center; gap: 2rem;
+}
+.mobile-menu.open { display: flex; }
+.mobile-menu a {
+  color: var(--paper); font-size: 1.4rem;
+  text-decoration: none; letter-spacing: 0.3em;
+  font-family: 'Ma Shan Zheng', serif;
+  transition: color 0.2s;
+}
+.mobile-menu a:hover { color: var(--gold); }
+
+/* ── HERO ── */
+#hero {
+  min-height: 100vh;
+  display: grid; place-items: center;
+  position: relative; overflow: hidden;
+  padding: 8rem 2rem 4rem;
+}
+
+.hero-bg {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(184,134,11,0.06) 0%, transparent 70%);
+}
+
+/* Vertical decorative lines */
+.hero-line {
+  position: absolute; top: 10%; bottom: 10%;
+  width: 1px; background: linear-gradient(to bottom, transparent, rgba(184,134,11,0.3), transparent);
+}
+.hero-line:nth-child(1) { left: 12%; }
+.hero-line:nth-child(2) { right: 12%; }
+
+.hero-inner {
+  text-align: center; position: relative; z-index: 1;
+  max-width: 800px;
+}
+
+.hero-eyebrow {
+  font-size: 0.75rem;
+  letter-spacing: 0.6em;
+  color: var(--gold);
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fade-in-up 0.8s ease forwards 1.2s;
+}
+
+.hero-hexagram {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: clamp(5rem, 15vw, 10rem);
+  color: var(--gold);
+  line-height: 1;
+  opacity: 0;
+  animation: fade-in-up 1s ease forwards 0.8s;
+  text-shadow: 0 4px 30px rgba(184,134,11,0.2);
+}
+
+.hero-title {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: clamp(2rem, 6vw, 4rem);
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  color: var(--ink);
+  margin-top: 1rem;
+  opacity: 0;
+  animation: fade-in-up 0.8s ease forwards 1s;
+}
+
+.hero-subtitle {
+  font-size: clamp(0.85rem, 2vw, 1rem);
+  color: var(--faded);
+  letter-spacing: 0.3em;
+  margin-top: 1.5rem;
+  opacity: 0;
+  animation: fade-in-up 0.8s ease forwards 1.3s;
+}
+
+.hero-divider {
+  width: 60px; height: 1px;
+  background: linear-gradient(to right, transparent, var(--gold), transparent);
+  margin: 2.5rem auto;
+  opacity: 0;
+  animation: fade-in-up 0.8s ease forwards 1.5s;
+}
+
+.hero-desc {
+  font-size: 1rem;
+  line-height: 2.2;
+  color: var(--deep);
+  max-width: 560px; margin: 0 auto;
+  opacity: 0;
+  animation: fade-in-up 0.8s ease forwards 1.7s;
+}
+
+.hero-cta {
+  display: inline-flex; align-items: center; gap: 0.8rem;
+  margin-top: 3rem;
+  padding: 0.9rem 2.5rem;
+  border: 1px solid var(--gold);
+  color: var(--gold);
+  text-decoration: none;
+  font-size: 0.8rem;
+  letter-spacing: 0.3em;
+  transition: all 0.3s ease;
+  opacity: 0;
+  animation: fade-in-up 0.8s ease forwards 1.9s;
+}
+.hero-cta:hover {
+  background: var(--gold);
+  color: var(--paper);
+}
+
+.scroll-indicator {
+  position: absolute; bottom: 2.5rem; left: 50%;
+  transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  color: var(--faded); font-size: 0.65rem; letter-spacing: 0.3em;
+  opacity: 0;
+  animation: fade-in-up 0.8s ease forwards 2.2s;
+}
+.scroll-line {
+  width: 1px; height: 40px;
+  background: linear-gradient(to bottom, var(--gold), transparent);
+  animation: scroll-pulse 2s ease-in-out infinite;
+}
+@keyframes scroll-pulse {
+  0%,100% { opacity: 1; transform: scaleY(1); }
+  50% { opacity: 0.4; transform: scaleY(0.7); }
+}
+
+/* ── ABOUT ── */
+#about {
+  padding: 8rem 2rem;
+  max-width: 1000px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 6rem;
+  align-items: center;
+}
+.about-label {
+  font-size: 0.7rem; letter-spacing: 0.5em; color: var(--gold);
+  text-transform: uppercase; margin-bottom: 2rem;
+}
+.about-heading {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: clamp(1.8rem, 4vw, 2.8rem);
+  line-height: 1.4;
+  color: var(--ink);
+  margin-bottom: 2rem;
+}
+.about-text {
+  font-size: 0.95rem;
+  line-height: 2.3;
+  color: var(--deep);
+  opacity: 0.85;
+}
+.about-text + .about-text { margin-top: 1.5rem; }
+
+.about-visual {
+  display: flex; flex-direction: column; align-items: center; gap: 1.5rem;
+}
+.trigram-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem;
+  width: 100%;
+}
+.trigram-cell {
+  aspect-ratio: 1;
+  border: 1px solid rgba(184,134,11,0.25);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.3rem;
+  padding: 0.5rem;
+  transition: all 0.3s ease;
+  cursor: default;
+}
+.trigram-cell:hover {
+  background: rgba(184,134,11,0.07);
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+.trigram-symbol { font-size: 1.6rem; color: var(--gold); line-height: 1; }
+.trigram-name { font-size: 0.55rem; letter-spacing: 0.1em; color: var(--faded); }
+
+/* ── AUTHOR ── */
+#author {
+  background: var(--deep);
+  color: var(--paper);
+  padding: 6rem 2rem;
+  text-align: center;
+}
+.author-inner { max-width: 680px; margin: 0 auto; }
+.author-label { font-size: 0.7rem; letter-spacing: 0.5em; color: var(--gold); margin-bottom: 2rem; }
+.author-name {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  color: var(--gold); margin-bottom: 0.5rem; letter-spacing: 0.2em;
+}
+.author-birth { font-size: 0.8rem; color: var(--faded); letter-spacing: 0.2em; margin-bottom: 3rem; }
+.author-bio { font-size: 0.95rem; line-height: 2.3; color: rgba(245,240,232,0.8); }
+.author-books {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 0.8rem;
+  margin-top: 3rem;
+}
+.book-tag {
+  padding: 0.4rem 1rem;
+  border: 1px solid rgba(184,134,11,0.4);
+  color: var(--gold); font-size: 0.75rem; letter-spacing: 0.15em;
+}
+
+/* ── HEXAGRAMS ── */
+#hexagrams {
+  padding: 8rem 2rem;
+  max-width: 1200px; margin: 0 auto;
+}
+.section-header { text-align: center; margin-bottom: 5rem; }
+.section-label { font-size: 0.7rem; letter-spacing: 0.5em; color: var(--gold); margin-bottom: 1.5rem; }
+.section-title {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: clamp(1.8rem, 4vw, 3rem);
+  color: var(--ink); letter-spacing: 0.2em;
+}
+
+.search-bar {
+  display: flex; justify-content: center; margin-bottom: 3rem;
+}
+.search-input {
+  width: 100%; max-width: 400px;
+  padding: 0.8rem 1.5rem;
+  border: 1px solid rgba(184,134,11,0.4);
+  background: transparent;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 0.85rem;
+  color: var(--ink);
+  letter-spacing: 0.1em;
+  outline: none;
+  transition: border-color 0.3s;
+}
+.search-input:focus { border-color: var(--gold); }
+.search-input::placeholder { color: var(--faded); }
+
+.hex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 1px;
+  background: rgba(184,134,11,0.15);
+}
+.hex-card {
+  background: var(--paper);
+  padding: 1.8rem 1.2rem;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  border: 1px solid transparent;
+  position: relative;
+  overflow: hidden;
+}
+.hex-card::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(184,134,11,0.05), transparent);
+  opacity: 0; transition: opacity 0.3s;
+}
+.hex-card:hover { background: var(--mist); border-color: rgba(184,134,11,0.3); transform: translateY(-2px); z-index: 1; }
+.hex-card:hover::before { opacity: 1; }
+.hex-card.hidden { display: none; }
+
+.card-symbol { font-size: 2rem; color: var(--gold); line-height: 1; margin-bottom: 0.5rem; }
+.card-num { font-size: 0.6rem; color: var(--faded); letter-spacing: 0.2em; margin-bottom: 0.3rem; }
+.card-name {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: 1.2rem; color: var(--ink); letter-spacing: 0.1em;
+}
+.card-subtitle { font-size: 0.65rem; color: var(--faded); letter-spacing: 0.1em; margin-top: 0.4rem; }
+
+/* ── MODAL ── */
+.modal-overlay {
+  display: none;
+  position: fixed; inset: 0; z-index: 800;
+  background: rgba(26,18,8,0.85);
+  backdrop-filter: blur(4px);
+  padding: 2rem 1rem;
+  overflow-y: auto;
+  align-items: flex-start; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+
+.modal {
+  background: var(--paper);
+  max-width: 700px; width: 100%;
+  position: relative;
+  margin: auto;
+  animation: modal-in 0.4s ease;
+}
+@keyframes modal-in {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.modal-header {
+  background: var(--deep);
+  padding: 3rem 3rem 2.5rem;
+  text-align: center;
+  position: relative;
+}
+.modal-symbol { font-size: 3.5rem; color: var(--gold); line-height: 1; }
+.modal-num { font-size: 0.7rem; color: var(--faded); letter-spacing: 0.4em; margin: 0.8rem 0 0.3rem; }
+.modal-name {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: 2.5rem; color: var(--gold); letter-spacing: 0.2em;
+}
+.modal-tagline { font-size: 0.85rem; color: rgba(245,240,232,0.7); letter-spacing: 0.2em; margin-top: 0.5rem; }
+
+.modal-close {
+  position: absolute; top: 1.2rem; right: 1.2rem;
+  background: none; border: none; cursor: pointer;
+  color: var(--faded); font-size: 1.5rem; line-height: 1;
+  transition: color 0.2s;
+}
+.modal-close:hover { color: var(--gold); }
+
+.modal-body { padding: 2.5rem 3rem 3rem; }
+
+.modal-hexagram-text {
+  font-size: 0.8rem; color: var(--gold);
+  letter-spacing: 0.2em; margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(184,134,11,0.2);
+}
+
+.modal-story {
+  font-size: 0.95rem; line-height: 2.4; color: var(--deep);
+}
+.modal-story p { margin-bottom: 1.5rem; }
+.modal-yao {
+  font-size: 0.8rem; color: var(--rust);
+  letter-spacing: 0.05em; margin: 0.5rem 0;
+  padding-left: 1rem; border-left: 2px solid var(--rust);
+}
+
+.modal-nav {
+  display: flex; justify-content: space-between;
+  padding: 1.5rem 3rem;
+  border-top: 1px solid rgba(184,134,11,0.15);
+  background: var(--mist);
+}
+.modal-nav-btn {
+  background: none; border: 1px solid rgba(184,134,11,0.4);
+  color: var(--gold); padding: 0.5rem 1.2rem;
+  font-family: 'Noto Serif TC', serif;
+  font-size: 0.75rem; letter-spacing: 0.1em;
+  cursor: pointer; transition: all 0.2s;
+}
+.modal-nav-btn:hover { background: var(--gold); color: var(--paper); }
+.modal-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.modal-nav-btn:disabled:hover { background: none; color: var(--gold); }
+
+/* ── QUOTE SECTION ── */
+#quote {
+  padding: 8rem 2rem;
+  text-align: center;
+  background: linear-gradient(to bottom, var(--paper), var(--mist), var(--paper));
+}
+.quote-inner { max-width: 700px; margin: 0 auto; }
+.quote-mark {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: 6rem; color: rgba(184,134,11,0.15); line-height: 0.5; margin-bottom: 2rem;
+}
+.quote-text {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: clamp(1.2rem, 3vw, 1.8rem);
+  color: var(--ink); line-height: 1.9;
+  letter-spacing: 0.1em;
+}
+.quote-source { font-size: 0.75rem; color: var(--faded); letter-spacing: 0.3em; margin-top: 2rem; }
+
+/* ── FOOTER ── */
+footer {
+  background: var(--deep);
+  color: var(--paper);
+  padding: 4rem 2rem;
+  text-align: center;
+}
+.footer-symbol {
+  font-family: 'Ma Shan Zheng', serif;
+  font-size: 3rem; color: var(--gold); margin-bottom: 1.5rem;
+}
+.footer-title { font-size: 0.75rem; letter-spacing: 0.4em; color: var(--faded); margin-bottom: 3rem; }
+.footer-links { display: flex; justify-content: center; gap: 3rem; margin-bottom: 3rem; flex-wrap: wrap; }
+.footer-links a { color: var(--faded); text-decoration: none; font-size: 0.75rem; letter-spacing: 0.2em; transition: color 0.2s; }
+.footer-links a:hover { color: var(--gold); }
+.footer-copy { font-size: 0.7rem; color: rgba(155,136,120,0.5); letter-spacing: 0.15em; }
+
+/* ── REVEAL ANIMATIONS ── */
+.reveal {
+  opacity: 0; transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  nav.scrolled { padding: 0.8rem 1.5rem; }
+  .nav-links { display: none; }
+  .hamburger { display: flex; }
+
+  #about { grid-template-columns: 1fr; gap: 3rem; }
+  .hex-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+  .modal-body { padding: 1.5rem; }
+  .modal-header { padding: 2rem 1.5rem; }
+  .modal-nav { padding: 1rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Loader -->
+<div id="loader">
+  <div class="loader-hex">䷀</div>
+  <div class="loader-text">人間六十四卦</div>
+</div>
+
+<!-- Mobile Menu -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#about" onclick="closeMobile()">關於本書</a>
+  <a href="#author" onclick="closeMobile()">作者</a>
+  <a href="#hexagrams" onclick="closeMobile()">六十四卦</a>
+  <a href="#quote" onclick="closeMobile()">序言</a>
+</div>
+
+<!-- Nav -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">人間六十四卦</a>
+  <ul class="nav-links">
+    <li><a href="#about">關於本書</a></li>
+    <li><a href="#author">作者</a></li>
+    <li><a href="#hexagrams">六十四卦</a></li>
+    <li><a href="#quote">序言</a></li>
+  </ul>
+  <button class="hamburger" id="hamburger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Hero -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-line"></div>
+  <div class="hero-line"></div>
+  <div class="hero-inner">
+    <p class="hero-eyebrow">陳易生 著</p>
+    <div class="hero-hexagram">䷀䷿</div>
+    <h1 class="hero-title">人間六十四卦</h1>
+    <p class="hero-subtitle">每個人，都活在自己的卦裡</p>
+    <div class="hero-divider"></div>
+    <p class="hero-desc">天地有運行，人間有變化。有人困於進退，有人盛極而衰；有人等待時機，有人一念翻身。看似不同的人生，其實都在《易經》的六十四卦之中反覆映照。</p>
+    <a href="#hexagrams" class="hero-cta">探索六十四卦 →</a>
+  </div>
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span>向下滾動</span>
+  </div>
+</section>
+
+<!-- About -->
+<section id="about">
+  <div>
+    <p class="about-label reveal">關於本書</p>
+    <h2 class="about-heading reveal">每個卦，都是一面鏡子</h2>
+    <p class="about-text reveal">本書記錄了六十四位曾在古井口問過話的人。他們來自不同的年代，有些相隔千年，有些卻是同一個早晨。他們得到了六十四個不同的卦，走進六十四條不同的命運。</p>
+    <p class="about-text reveal">卦者，掛也。命運懸掛於天地之間，人不過是那根繩子。翻開此書，你也成了第六十五個問卦者。</p>
+  </div>
+  <div class="about-visual reveal">
+    <div class="trigram-grid">
+      <div class="trigram-cell"><span class="trigram-symbol">☰</span><span class="trigram-name">乾</span></div>
+      <div class="trigram-cell"><span class="trigram-symbol">☱</span><span class="trigram-name">兌</span></div>
+      <div class="trigram-cell"><span class="trigram-symbol">☲</span><span class="trigram-name">離</span></div>
+      <div class="trigram-cell"><span class="trigram-symbol">☳</span><span class="trigram-name">震</span></div>
+      <div class="trigram-cell"><span class="trigram-symbol">☴</span><span class="trigram-name">巽</span></div>
+      <div class="trigram-cell"><span class="trigram-symbol">☵</span><span class="trigram-name">坎</span></div>
+      <div class="trigram-cell"><span class="trigram-symbol">☶</span><span class="trigram-name">艮</span></div>
+      <div class="trigram-cell"><span class="trigram-symbol">☷</span><span class="trigram-name">坤</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- Author -->
+<section id="author">
+  <div class="author-inner">
+    <p class="author-label reveal">作者簡介</p>
+    <h2 class="author-name reveal">陳易生</h2>
+    <p class="author-birth reveal">1955 年生於金門・輔仁大學大傳系</p>
+    <p class="author-bio reveal">提出《時間相位易斷》動態決策模型，以天時 × 人事的雙軌系統解析事件結構；並設計《易經麻將》作為卦象教具，將古代象數轉化為現代可操作方法。致力讓《易經》走出神秘、回到現實，成為人人皆可使用的「時間定位學」。</p>
+    <div class="author-books reveal">
+      <span class="book-tag">《時間相位易斷》</span>
+      <span class="book-tag">《變局：亂世求生，變中求定》</span>
+      <span class="book-tag">《人間六十四卦》</span>
+      <span class="book-tag">《繪本：朝聖轉化》</span>
+    </div>
+  </div>
+</section>
+
+<!-- Hexagrams -->
+<section id="hexagrams">
+  <div class="section-header">
+    <p class="section-label reveal">六十四人・六十四卦</p>
+    <h2 class="section-title reveal">找到你的卦</h2>
+  </div>
+  <div class="search-bar reveal">
+    <input type="text" class="search-input" id="searchInput" placeholder="搜尋卦名或故事關鍵字…" oninput="filterHex()">
+  </div>
+  <div class="hex-grid" id="hexGrid"></div>
+</section>
+
+<!-- Quote -->
+<section id="quote">
+  <div class="quote-inner">
+    <div class="quote-mark reveal">「</div>
+    <blockquote class="quote-text reveal">
+      從前有一個鎮，叫做「息壤鎮」。鎮裡有一口古井，井底據說藏著一枚銅錢，銅錢正面刻乾，反面刻坤。沒有人見過那枚銅錢，但鎮裡的人都相信——每當人生走到岔路，只要對著井口說出心中的問，井底就會傳來迴響。
+    </blockquote>
+    <p class="quote-source reveal">— 序 · 問卦者言</p>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="footer-symbol">䷀</div>
+  <p class="footer-title">人間六十四卦</p>
+  <div class="footer-links">
+    <a href="#hero">回到頂端</a>
+    <a href="#about">關於本書</a>
+    <a href="#hexagrams">六十四卦</a>
+    <a href="#author">作者</a>
+  </div>
+  <p class="footer-copy">© 陳易生 · 易經六十四卦人間故事</p>
+</footer>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalIfOverlay(event)">
+  <div class="modal" id="modal">
+    <div class="modal-header">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div class="modal-symbol" id="mSymbol"></div>
+      <p class="modal-num" id="mNum"></p>
+      <h2 class="modal-name" id="mName"></h2>
+      <p class="modal-tagline" id="mTagline"></p>
+    </div>
+    <div class="modal-body">
+      <div class="modal-hexagram-text" id="mHexText"></div>
+      <div class="modal-story" id="mStory"></div>
+    </div>
+    <div class="modal-nav">
+      <button class="modal-nav-btn" id="prevBtn" onclick="navigateModal(-1)">← 上一卦</button>
+      <button class="modal-nav-btn" id="nextBtn" onclick="navigateModal(1)">下一卦 →</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const hexData = [
+  { sym:'䷀', n:1, name:'乾', tag:'天行健', hex:'乾：元亨利貞', story:[
+    '陳天行第一次站上那座山頭，是清晨五點。風從西北吹來，帶著還沒散盡的夜寒。他把皮袄領子翻高，看著腳下的城市在霧裡睡著。五年前他從這裡落魄離去，今天帶著一家公司的章程回來。',
+    '鎮上的人說，乾卦是最強的卦。六爻皆陽，天道健行，生生不息。可算命的老人搖了搖頭：「龍飛九天，終有悔。亢則必反，懂嗎？」',
+    '陳天行不懂，或者說，他在不懂的那幾年裡把公司做垮了，把婚姻做散了，把身體也做壞了。然後有一個清晨，他對著老井說：我還能再起嗎？',
+    '初九：潛龍，勿用。\n九二：見龍在田，利見大人。\n用九：見群龍無首，吉。',
+    '他把「勿用」記在心裡，把「利見大人」刻進行事曆，把「無首」這個字貼在辦公桌前三年。三年後他站在山頭，那家公司沒有董事長，由十七個人共同決策。',
+    '他說：乾卦教我的不是強，是知道什麼時候不要強。'
+  ]},
+  { sym:'䷁', n:2, name:'坤', tag:'厚德載物', hex:'坤：元亨，利牝馬之貞', story:[
+    '林素心是個不說話的人。不是啞巴，是選擇不說。她在菜場賣豆腐三十年，從沒跟人討價還價，少給了她錢她也不追，多給了她她找零找得比任何人都快。',
+    '坤卦是大地之卦。承載萬物，卻從不誇耀自己承載了什麼。她女兒從城裡回來，問她：媽，你這輩子有什麼遺憾？',
+    '她切了一塊豆腐放進女兒碗裡，想了很久，說：沒有。但你別學我。',
+    '六二：直方大，不習，無不利。\n六五：黃裳，元吉。',
+    '女兒去了很遠的地方，做了很大的事，每年回來帶各種各樣的禮物。林素心把禮物分給鄰居，說是女兒孝敬大家的。',
+    '大地不會把雨水據為己有。她覺得這是理所當然的事。'
+  ]},
+  { sym:'䷂', n:3, name:'屯', tag:'初始之難', hex:'屯：元亨利貞，勿用有攸往', story:[
+    '王建國的孩子出生那天，颱風登陸。醫院停電三次，備用電源啟動三次。孩子哭了，他在走廊上哭了，護士說：先生你別哭，孩子很健康。他說：我知道，我就是太高興了。',
+    '屯卦像一株草剛破土的樣子，頭頂著石頭，根還沒穩，卻非得向上不可。',
+    '他後來常跟兒子說起那個颱風夜。說你出生的時候天下大亂，說這不是壞事，說凡是真正開始的事，開頭都艱難。',
+    '初九：磐桓，利居貞，利建侯。\n彖曰：剛柔始交而難生。',
+    '兒子長大了，第一次創業失敗，第二次創業失敗，第三次終於站穩。王建國說：你像你出生那天，硬是撐過去的。',
+    '兒子說：爸，你那天到底哭了沒有？王建國說：沒有。'
+  ]},
+  { sym:'䷃', n:4, name:'蒙', tag:'童蒙求學', hex:'蒙：亨。匪我求童蒙，童蒙求我', story:[
+    '周先生的課堂裡從來不放椅子。他說：站著聽，記得牢。學生們起初怨聲載道，到後來習慣了，再坐著聽別的課反而不專心。',
+    '蒙卦說的是蒙昧，是那層遮住眼睛的霧。老師的任務不是替學生撥開霧，是讓學生自己願意撥。',
+    '有個學生問他：老師，人生的答案是什麼？他說：這個問題沒有答案。學生說：那問它有什麼用？他說：問它，讓你知道你在哪裡。',
+    '六五：童蒙，吉。',
+    '那個學生後來成了哲學教授，在他的第一本書扉頁寫：謹獻給那個站著教我「答案不重要」的老人。'
+  ]},
+  { sym:'䷄', n:5, name:'需', tag:'等待時機', hex:'需：有孚，光亨，貞吉', story:[
+    '她等了他十一年。不是痴等，是各自生活著，各自忙碌著，偶爾通一封信，偶爾在某個城市交錯，然後又分開。兩個人都知道時候未到。',
+    '需卦的卦象是雲在天上，雨還沒下。不是等不到，是時機未熟。智者知道等待本身也是行動。',
+    '第十一年，她在上海，他在北京，同一天接到各自的電話——她的公司被併購，他的合同到期。兩個人同一天變得自由。',
+    '九五：需于酒食，貞吉。\n上六：入于穴，有不速之客三人來，敬之終吉。',
+    '他從北京坐最早的高鐵到上海。她在站台上拿著兩杯咖啡。他說：等很久了嗎？她說：剛到。',
+    '她沒說，她其實站了一個小時。有些等待，值得你提前到。'
+  ]},
+  { sym:'䷅', n:6, name:'訟', tag:'爭訟之道', hex:'訟：有孚，窒，惕，中吉，終凶', story:[
+    '那場官司打了七年。不是他贏了，是對方死了。法院說：案結事了。他站在法院門口，覺得什麼都沒有了。七年的憤怒，七年的等待，最後只剩一張結案通知。',
+    '訟卦告誡人：官司能不打就不打，打了能和解就和解，非打不可也要適可而止。爭到底，兩敗俱傷。',
+    '他的律師說：你贏了。他說：我什麼都沒贏。七年的時間、金錢、精力、健康——這些誰還給他？',
+    '彖曰：訟，上剛下險，險而健，訟。',
+    '他後來轉去做調解員，專門幫人把官司消弭在開打之前。他說：我花了七年學明白一件事，就是不要用七年去學這件事。'
+  ]},
+  { sym:'䷆', n:7, name:'師', tag:'兵法即人法', hex:'師：貞，丈人吉，無咎', story:[
+    '她帶的那支隊伍，平均年齡二十三歲。第一個月，三個人離職。第二個月，兩個人離職。她把剩下的人叫進會議室，說：我知道你們覺得我管太嚴。師卦說，帶兵要有律，但律不是為了管你們，是為了讓你們活下去。',
+    '沒有人知道師卦是什麼，但她的語氣讓人安靜下來。她說：在戰場上，將領的號令不是壓迫，是你活命的依據。我定的規矩，每一條都是我踩過坑換來的。',
+    '六五：田有禽，利執言，無咎。長子帥師，弟子輿尸，貞凶。',
+    '三年後，那支隊伍成了業界最好的團隊之一。有人問離開的那些人後不後悔，他們說：後悔。',
+    '她說：師者，以嚴為愛。但我還沒做到讓他們留下來，這是我的失敗。'
+  ]},
+  { sym:'䷇', n:8, name:'比', tag:'相親相輔', hex:'比：吉。原筮元永貞，無咎', story:[
+    '兩個老人住在同一棟樓四十年，從沒說過話。直到有一天，其中一個老人摔倒了，另一個老人剛好路過，把他扶起來。從那天起，他們每天早上一起在樓下下棋。',
+    '比卦說的是親近、相輔。水在地上，滲入土裡，土因水而活，水因土而聚。人與人之間，就該是這樣的關係。',
+    '他們下棋從不計分，因為兩個人都記不住昨天誰贏了。他們聊的是年輕時的事，是各自去世的老伴，是兒孫的近況。',
+    '初六：有孚比之，無咎。有孚盈缶，終來有它，吉。',
+    '其中一個老人走了，另一個老人在他的告別式上說：我們認識四十年，深交不過五年。我多麼希望那次摔跤早一點發生。',
+    '世上最多的遺憾，是本可以開始，卻沒有開始。'
+  ]},
+  { sym:'䷈', n:9, name:'小畜', tag:'蓄積待發', hex:'小畜：亨。密雲不雨，自我西郊', story:[
+    '他存了十二年的錢，準備出發。每個月存下薪水的三分之一，不買車，不換房，同事說他是吝嗇鬼。他說：我在等。',
+    '小畜卦像天上積著雲，雨還沒下。不是沒有力量，是力量還不夠，再蓄一蓄。',
+    '第十二年，他辭職了，把積下的錢拿去買了一艘小船，獨自從基隆出發，繞行台灣一圈。',
+    '九五：有孚攣如，富以其鄰。',
+    '大家說他瘋了。他說：我等了十二年，連自己也等煩了。他在海上的第六天遇到暴風，在第十九天看到綠蠵龜，在第三十一天平安回到基隆。',
+    '同事問：值得嗎？他說：那十二年的等，值得。'
+  ]},
+  { sym:'䷉', n:10, name:'履', tag:'謹慎而行', hex:'履：履虎尾，不咥人，亨', story:[
+    '她每天走在那條老街上，認識每一塊石板的裂縫。街上有一塊石板特別滑，每年冬天都有人在那裡摔倒。她去跟里長說了三次，里長說：好好好，會修。沒有修。',
+    '履卦說的是踩著老虎尾巴走路，小心翼翼，但不是害怕，是清醒。清醒地知道危險在哪裡，清醒地還是走過去。',
+    '第四年冬天，她自己買了水泥，在那塊石板上鋪了防滑墊，用了一個下午。路過的鄰居問：里長叫你弄的？她說：不是，我自己弄的。',
+    '九四：履虎尾，愬愬，終吉。',
+    '那塊防滑墊用了六年，被換了三次，每次都是她換的。她說：等不了的事就自己做，踩穩了比什麼都重要。'
+  ]},
+  { sym:'䷊', n:11, name:'泰', tag:'天地交泰', hex:'泰：小往大來，吉亨', story:[
+    '那一年，所有的事都剛好。孩子考上了好學校，丈夫的生意拿到大訂單，她自己的畫終於有畫廊願意代理。連年年鬧蟲害的那棵老樹，那年也開了滿樹的花。',
+    '泰卦是天地相交、陰陽調和的卦象。天氣下降，地氣上升，兩者相遇，萬物生長。這樣的時刻是賜予，也是提醒。',
+    '她媽媽說：好日子要格外小心，因為接下來可能要還。她說：媽，你太悲觀了。',
+    '彖曰：泰，小往大來，吉亨，則是天地交而萬物通也。',
+    '她媽媽說的沒錯，但說的時間不對。那一年的好，延續了整整三年。她後來明白，媽媽說的「小心」，不是說好日子不長久，是說好日子裡要把根紮得更深，這樣來日風雨，也能撐住。'
+  ]},
+  { sym:'䷋', n:12, name:'否', tag:'閉塞之時', hex:'否：否之匪人，不利君子貞', story:[
+    '那兩年，他投了一百七十八封履歷。沒有一封得到回音。不是一封都沒有回音，是沒有一封錄用。他在床上躺了一整個星期，連窗簾都沒拉開。',
+    '否卦與泰卦相對。天氣上揚，地氣下降，天地不交，萬物閉塞。這樣的時候，不是努力就有用的時候，是要守住自己的時候。',
+    '他媽媽每天早上給他送早飯，不說話，放在床頭就走。第三十天，他自己把窗簾拉開了。',
+    '彖曰：否之匪人，不利君子貞，大往小來。則是天地不交而萬物不通也。',
+    '第一百七十九封，他得到了面試機會。那不是一家大公司，是一家他從沒想過的小工作室。',
+    '他後來說：否卦不是讓你放棄，是讓你活下去等到開口。'
+  ]},
+  { sym:'䷌', n:13, name:'同人', tag:'與人同心', hex:'同人：同人于野，亨，利涉大川', story:[
+    '她在陌生的城市裡第一次找到知音，是在一個讀書會上。那個人拿著跟她一樣版本的書，書頁折法一樣，劃線的習慣一樣。他們同時拿起書，同時翻到同一頁，然後都笑了。',
+    '同人卦說的是與人相合，不在家門之內的小同，而是在曠野之中的大同——不分族群、不分背景，心意相通者皆可為同人。',
+    '他們在那個讀書會認識，後來成了十年的朋友。他在南方，她在北方，每年見一次面，每次見面都能從上次的話題繼續。',
+    '九五：同人，先號咷而後笑。大師克相遇。',
+    '有人問她：跨越這麼大距離的友情，是怎麼維持的？她說：我們從沒刻意維持，因為我們從來就是同一種人。'
+  ]},
+  { sym:'䷍', n:14, name:'大有', tag:'豐收之象', hex:'大有：元亨', story:[
+    '他的倉庫裡放不下了。不是錢放不下，是人放不下。三十年的生意，每個合作過的人都記得他，每個春節都有人送禮，每個婚喪喜慶都有人請他。他說：我哪有這麼好，是大家好。',
+    '大有卦是豐盛之卦，火在天上，光照萬物。真正的大有，不只是自己有，是因為有而能施，因為施而更有。',
+    '他每年拿出收入的一成做好事，不設基金會，不掛名字，直接給需要的人。他說：錢放著會壞，人心不會。',
+    '上九：自天祐之，吉，無不利。',
+    '有記者想採訪他，問他成功的秘訣是什麼。他說：我也不知道，你去問那些幫過我的人。記者去問了，每個人都說：他幫過我。'
+  ]},
+  { sym:'䷎', n:15, name:'謙', tag:'謙遜之德', hex:'謙：亨，君子有終', story:[
+    '她得了獎，但沒有去領。不是謙虛，是真的以為自己不夠好。主辦單位打了三次電話，她第三次說：你們是不是打錯了？',
+    '謙卦有地山謙之象——高山藏於地下，不露鋒芒。謙不是假客氣，是真的把自己放得比事情小，讓事情有空間發生。',
+    '她去領了獎，台上說的第一句話是：我真的不確定我值得這個獎。台下笑了，覺得她在謙虛。其實她是認真的。',
+    '初六：謙謙君子，用涉大川，吉。',
+    '她的老師說：她是我見過最謙遜的人，也是最有實力的人。謙遜和實力，在她身上不矛盾，因為她的謙遜來自對自己的誠實，不是表演。'
+  ]},
+  { sym:'䷏', n:16, name:'豫', tag:'樂而有節', hex:'豫：利建侯行師', story:[
+    '村子裡來了一個會唱歌的人。他說：我哪裡都去過，最後還是回到這裡唱。有人問為什麼，他說：這裡的人聽歌，是真的在聽，不是在看我。',
+    '豫卦是雷在地上，震動大地，萬物響應，是欣悅、是預備，是在歡樂中積聚能量。真正的歡樂是帶著人一起往前走的，不是讓人陷在其中出不來。',
+    '他在村子裡住了下來，辦了個音樂課，教村裡的孩子唱歌。不收錢，說：你們的聽，就是我的報酬。',
+    '彖曰：豫，剛應而志行，順以動，豫。豫順以動，故天地如之。',
+    '五年後，那個村子的孩子合唱團去了城市比賽，拿了冠軍。他站在台下哭，比孩子哭得更厲害。有人問他：你的歌呢？他說：都在他們裡面了。'
+  ]},
+  { sym:'䷐', n:17, name:'隨', tag:'隨時而動', hex:'隨：元亨利貞，無咎', story:[
+    '她每次換工作，朋友都說她不穩定。她換了七份工作，每一份都做到頂了再離開。她說：不是不穩定，是跟著自己走。',
+    '隨卦說的是順時而動，不固執於一個形態，而是根據時勢調整方向。但隨不是隨波逐流，是主動的、有判斷的跟隨。',
+    '第七份工作之後，她自己開了事務所。她說：我不是隨便跟著走，我是在七個地方各學一樣東西，等我把七樣都學到了，我才出來。',
+    '初九：官有渝，貞吉，出門交有功。',
+    '事務所開了，那七個地方的人都跑來幫她。有人問：你怎麼走到哪都留下朋友？她說：因為我每次離開，都是謝著走的，不是逃著走的。'
+  ]},
+  { sym:'䷑', n:18, name:'蠱', tag:'革弊更新', hex:'蠱：元亨，利涉大川', story:[
+    '那棟老建築腐了一半。木頭裡藏著蟲，牆縫裡長著苔，窗框早已霉爛。所有人說：拆掉重建。只有她說：修。',
+    '蠱卦的卦象是器皿裡生了蟲，腐壞之象。但蠱卦同時也意味著：腐壞之後是更新，弊端既除，生機才來。',
+    '她一個人修了三年，把每一根能用的木頭都留下，把每一塊磚都重新整理。有人說她傻，有人說她執著。',
+    '彖曰：蠱，剛上而柔下，巽而止，蠱。蠱元亨，而天下治也。',
+    '三年後那棟建築成了鎮上最美的地方，有人專程來拍照。她說：我只是把它本來的樣子還給它。她說這話的時候，手上還有修繕留下的老繭。'
+  ]},
+  { sym:'䷒', n:19, name:'臨', tag:'臨近之道', hex:'臨：元亨利貞。至于八月有凶', story:[
+    '市長第一次去那個村子，是微服私訪。他穿著普通衣服，坐公車去，在村口買了一袋橘子，就這樣走進去。沒有人認出他。他坐在老伯旁邊，問：這裡最大的問題是什麼？',
+    '臨卦說的是親臨、臨近，是居上位者下臨於民，是以誠意與人相接。真正的臨，不是去視察，是去聽。',
+    '老伯說：路。路不好，孩子上學遠。他記在心裡，回去修了路。',
+    '六三：甘臨，無攸利，既憂之，無咎。',
+    '路修好那天，老伯不知道是誰修的。後來有人說是市長，老伯說：市長不都是大官嗎，大官哪裡會來這裡坐著跟我說話。有人拿出照片，老伯看了很久，說：這個人，買過我的橘子。'
+  ]},
+  { sym:'䷓', n:20, name:'觀', tag:'觀察萬物', hex:'觀：盥而不薦，有孚顒若', story:[
+    '他在同一個地方坐了二十年，看人來人往。那個地方是火車站的月台，他在月台附近賣報紙。每天八百個旅客，他說他認識其中三百個的臉。',
+    '觀卦是風行大地，無處不到，無處不觀。真正的觀，不只是用眼睛看，是讓所見之物進入心裡，化為理解。',
+    '有一天，有個年輕女孩在月台哭，他走過去說：你要去哪裡？女孩說：不知道，就是想走。他說：那就先買張票，走到哪再說。',
+    '觀：盥而不薦，有孚顒若。',
+    '他說話不多，但他看過太多人出發、回來、再出發。他說：火車站是世界上最誠實的地方，每個人的臉上都寫著自己要去哪裡。'
+  ]},
+  { sym:'䷔', n:21, name:'噬嗑', tag:'咬合決斷', hex:'噬嗑：亨，利用獄', story:[
+    '她判了那個案子，失眠了一個月。不是判錯了，是判對了但代價太大。那個人判了重刑，她知道他的家庭從此散了。但她也知道，不判，更多的家庭會散。',
+    '噬嗑卦的意象是嘴裡有東西，必須咬斷才能吞下。斷案如咬物，不狠不行，但狠了要心疼。',
+    '她的老師說：當法官，你要做的不是沒有感覺，是有感覺還是能判。',
+    '彖曰：頤中有物，曰噬嗑。噬嗑而亨，剛柔分，動而明，雷電合而章。',
+    '她做了二十年法官，每一個判決書她都親手寫。她說：判決書是給當事人看的，不是給長官看的，所以每個字都要像你當面跟對方說話。',
+    '她退休那天，有人問：判過的案子裡，哪一件最難？她說：每一件。'
+  ]},
+  { sym:'䷕', n:22, name:'賁', tag:'文采之美', hex:'賁：亨，小利有攸往', story:[
+    '他把舊報紙裁成花，貼在窗上。沒有人教他，他說：陽光從那裡照進來，照在花上，地板上就有影子，影子很好看。',
+    '賁卦是裝飾、是文采，是在本質之上添加的光彩。賁卦告訴我們：美不是多餘，美是讓本質更完整的那一層。但過於雕琢，反失其真。',
+    '他後來成了裝置藝術家，用廢棄物做出讓人驚嘆的作品。有評論家說：他的作品有一種純粹的美，因為他從不掩飾材料的本來面目。',
+    '六五：賁于丘園，束帛戔戔，吝，終吉。',
+    '他說：我只是讓東西看起來像它本來該有的樣子。有時候，最深的美學，是退到剛好夠的地方。'
+  ]},
+  { sym:'䷖', n:23, name:'剝', tag:'剝落之際', hex:'剝：不利有攸往', story:[
+    '那座山滑坡了，沖走了二十戶人家。沒有死人，因為前一天老獵人說了：走，快走。沒有人知道他怎麼知道，只有他說：山在說話，聽不懂的人才留在山上。',
+    '剝卦五陰一陽，陰氣從下往上剝蝕，是衰落、是剝落之象。這樣的時候不利於前進，只能靜守，讓剝落的完成，等待一陽來復。',
+    '山滑坡之後，村民在山腳重建了。老獵人說：山還在，就還能回來。',
+    '上九：碩果不食，君子得輿，小人剝廬。',
+    '他們問老獵人：你怕不怕那座山？他說：不怕。山不是在崩你，山是在換形狀。你怕，你就跑；你不怕，你就看著它換完，然後回去。'
+  ]},
+  { sym:'䷗', n:24, name:'復', tag:'一陽來復', hex:'復：亨。出入無疾，朋來無咎', story:[
+    '冬至這天，他決定戒酒。不是第一次決定，是第十七次。但他說，這次不一樣，因為冬至是一陽來復的日子，是最黑的地方開始有光的時候。',
+    '復卦，一陽在五陰之下，是黑暗中最初的一點光。復卦的意義不在光的大小，在光的出現——它出現了，就是轉機的開始。',
+    '他確實戒了，這一次。他說：我不知道是因為冬至還是因為別的，我只知道那天我真的相信自己能做到，之前那十六次，我都只是希望我能做到。',
+    '彖曰：復，其見天地之心乎！',
+    '相信和希望，差那麼一點，結果差很多。三年後的冬至，他把那個日子慶祝成自己的另一個生日。'
+  ]},
+  { sym:'䷘', n:25, name:'無妄', tag:'無妄之誠', hex:'無妄：元亨利貞。其匪正有眚', story:[
+    '她什麼都沒做，卻被誤解了十年。有人說她搶了功勞，有人說她走後門，有人說她心機深。她說：我沒有。沒有人信她，因為誰都說沒有。',
+    '無妄卦說的是真誠無妄，不妄為，不作偽，順天應時。但無妄之災是有的——你沒做錯，災難還是來了。',
+    '她繼續做事，繼續說沒有，繼續在沒人信她的環境裡工作。十年後，當年說她壞話的人自己倒了，倒的原因是真的做了她被說過的那些事。',
+    '彖曰：無妄，剛自外來而為主於內，動而健，剛中而應，大亨以正，天之命也。',
+    '有人來跟她道歉，她說：不用，你只是信了別人說的話。有人問她：你怎麼撐過那十年的？她說：我知道我沒有做，所以我不需要證明給你們看，我只需要繼續做。'
+  ]},
+  { sym:'䷙', n:26, name:'大畜', tag:'大力蓄積', hex:'大畜：利貞。不家食，吉，利涉大川', story:[
+    '他把所有的書都背下來了，然後開始教書。三十年，他讀了三千本書，做了兩萬頁筆記。同事說：你讀這麼多，自己反而沒寫出什麼。他說：還沒到時候。',
+    '大畜是大力蓄積，山中有天，藏天于山之中，能量積滿，等待釋放。積而不發，是在等候最適當的出口。',
+    '六十歲那年，他退休，開始寫書。三年寫了四本，每一本都是厚厚的學術巨著，每一本都影響了整個領域。',
+    '大象曰：天在山中，大畜。君子以多識前言往行，以畜其德。',
+    '有人問他：你為什麼六十歲才開始？他說：不是才開始，是積夠了才出手。三十年的積，換四本書，值嗎？他說：那三十年本身就是值得的。'
+  ]},
+  { sym:'䷚', n:27, name:'頤', tag:'養正之道', hex:'頤：貞吉。觀頤，自求口實', story:[
+    '她說：我不吃我做不出來的東西。這是她對飲食的原則，不買超市的即食品，不叫外賣，自己買菜，自己煮。她一個人住，每天煮一個人的飯，有時候煮多了，就送給鄰居。',
+    '頤卦說的是頤養，是嘴巴，是養生，更深的含義是：你吃什麼、養什麼，決定你成為什麼。君子觀頤，看一個人如何自養，就知道他的志向。',
+    '她七十歲，身體好得讓醫生驚訝。她說：我也不知道，就是吃得好睡得好，每天有事做。',
+    '彖曰：頤，貞吉，養正則吉也。觀頤，觀其所養也。自求口實，觀其自養也。',
+    '有人說她活法太辛苦。她說：煮飯哪裡辛苦，煮飯是每天跟自己說一次「我值得一頓好飯」。'
+  ]},
+  { sym:'䷛', n:28, name:'大過', tag:'過猶不及', hex:'大過：棟橈，利有攸往，亨', story:[
+    '那棟樓的中樑斷了，但沒有倒。工程師說：不可能，按理說應該倒。建築師說：因為兩端撐住了。中間斷了，兩端撐著，這棟樓就站著。',
+    '大過卦棟樑彎曲，是過度之象，是負荷超過了承受能力。但大過不必然是災，有時大過是超越常規的格局，能撐住的，便是大人之為。',
+    '他後來用這個故事教工程學：極限不是絕對的，看你從哪裡支撐。',
+    '大象曰：澤滅木，大過。君子以獨立不懼，遯世無悶。',
+    '他的學生問：老師，人也是這樣嗎？他說：尤其是人。中間垮了，你得靠兩端撐起來。兩端是什麼？是你最初的心，和你最後的目標。'
+  ]},
+  { sym:'䷜', n:29, name:'坎', tag:'險中有信', hex:'坎：有孚，維心亨，行有尚', story:[
+    '她在山裡迷路了三天。手機沒電，帶的水快喝完，她說她第二天晚上差點放棄。但第三天早上她聽到水聲，沿著水聲走出去了。',
+    '坎卦是重險，一坎再坎，陷阱接著陷阱。但坎卦的心法是：誠信在心，心亨則行。險境中最重要的，是心不亂。心亂了，險就真的過不去。',
+    '她回來後說：我最慶幸的不是找到水，是我第二天晚上差點放棄但沒有。因為那個差點，之後所有的差點我都知道怎麼過了。',
+    '彖曰：習坎，重險也。水流而不盈，行險而不失其信，維心亨，乃以剛中也。',
+    '水流而不盈——水遇到坑洞，不停下，往前流，等滿了再繼續流。這是坎卦教的路法。'
+  ]},
+  { sym:'䷝', n:30, name:'離', tag:'麗日附著', hex:'離：利貞，亨，畜牝牛，吉', story:[
+    '她是個攝影師，專門拍光。不是拍被光照的東西，是拍光本身——光穿過葉縫的樣子，光在水面上碎掉的樣子，光在老牆上慢慢移動的樣子。',
+    '離卦是火，是附著，是光——光不能獨存，它依附在物體上才看得見。火依附在薪柴上才燃燒。智慧依附在現實裡才有用。',
+    '她說：光本身是看不見的，你只能看到它落在哪裡。人的善意也是，你沒辦法直接看到，只能看到它落在誰身上。',
+    '大象曰：明兩作，離。大人以繼明照于四方。',
+    '她最有名的那張照片，是一個老人坐在窗邊，光落在他手上。看過那張照片的人說：我不認識那個老人，但我覺得我認識他。光讓人看見。'
+  ]},
+  { sym:'䷞', n:31, name:'咸', tag:'感應交融', hex:'咸：亨，利貞，取女吉', story:[
+    '他第一次見到她，沒有說話，只是借了一把傘。下雨，她沒帶傘，他的傘大，他說：你先用，我等雨小了再走。她說謝謝，走了一半回頭，問：你要等多久？他說：不知道，我不趕時間。她說：那一起走吧。',
+    '咸卦是感應，是山澤通氣，是心與心之間不需要語言的相通。男女相感，是最原初的感應，但咸的道理遍及萬物——凡是真實的靠近，都有這種相通。',
+    '他們後來結婚，三十年後有人問他們是怎麼認識的，他說：借了把傘。她說：我到現在也不確定那把傘是他的。',
+    '彖曰：咸，感也。柔上而剛下，二氣感應以相與。',
+    '那把傘，他說是他的，她說可能是前一個人忘在那裡的。真相不重要，重要的是雨天，傘，還有那句「一起走吧」。'
+  ]},
+  { sym:'䷟', n:32, name:'恆', tag:'持久之道', hex:'恆：亨，無咎，利貞，利有攸往', story:[
+    '他每天早上五點起床，跑五公里。這個習慣他保持了三十八年，不管出差、不管生病、不管颱風天。有人問：你怎麼做到的？他說：你每天做，就沒有做不做的問題了。',
+    '恆卦說的是持久，雷風相助，動中有定，定中有動。真正的恆不是硬撐，是把這件事變成自己本來的樣子，硬撐的是意志力，恆是性格。',
+    '他說：前三個月靠意志力，之後靠習慣，再之後就是我這個人了。你問我跑步是不是我，就像你問我呼吸是不是我一樣。',
+    '大象曰：雷風，恆。君子以立不易方。',
+    '七十歲那年，他跑步跑到一半，膝蓋受傷了。他開始改成每天早上五點走路五公里。人變，習慣的核心不變。這是恆。'
+  ]},
+  { sym:'䷠', n:33, name:'遯', tag:'知退之智', hex:'遯：亨，小利貞', story:[
+    '她在最紅的時候消失了。那時候她的名字在每個人口中，每個品牌都要找她合作，每個媒體都要採訪她。她說：先等一下。然後她去了一個沒人認識她的地方住了兩年。',
+    '遯卦是退隱，是知道什麼時候撤，不是逃跑，是主動選擇退出。天下有山，山高天遠，君子以此遠避小人，也遠避消耗自己的東西。',
+    '兩年後她回來，有人以為她完了，有人說她勇敢。她說：我就是出去走了一圈，看看自己究竟想做什麼。',
+    '彖曰：遯亨，遯而亨也。剛當位而應，與時行也。小利貞，浸而長也。',
+    '她回來後做的事比離開前更好。她說：那兩年什麼都沒做，但我想清楚了三件事，這三件事值得兩年。'
+  ]},
+  { sym:'䷡', n:34, name:'大壯', tag:'壯而有禮', hex:'大壯：利貞', story:[
+    '他是全鎮最壯的人，也是全鎮說話最輕的人。有人惹事，他走過去，什麼都不說，站在那裡。通常問題就解決了。他說：我不需要大聲，大聲是沒力氣的人用的。',
+    '大壯卦是雷天大壯，陽剛盛大，勢如雷震。但大壯的警示是：壯不可恃，壯而知禮，才是真壯。純靠蠻力的壯，叫橫，不叫大壯。',
+    '有人問他有沒有打過人。他說：沒有。你怎麼做到的？他說：打人很累，嚇人不累。',
+    '彖曰：大壯，大者壯也。剛以動，故壯。大壯利貞，大者正也。正大而天地之情可見矣。',
+    '他老了，腿腳不靈了，但鎮上的人還是怕他，愛他。他說：我沒做什麼，我就是一直在這裡。存在本身，有時候就是最大的力量。'
+  ]},
+  { sym:'䷢', n:35, name:'晉', tag:'光明進升', hex:'晉：康侯用錫馬蕃庶，晝日三接', story:[
+    '她升遷的速度讓所有人驚訝，包括她自己。不是走關係，不是踩人，她說：我只是每次有任務，我都去做，不管是不是我的份內事。',
+    '晉卦是日出大地，光明升進，是順勢而上的上升，不是強行攀爬。她的升遷是一種自然的結果，因為她的光，周圍的人都看得見。',
+    '有人酸說：她是主管的人。她說：我的主管是第一個怕我超過他的人，你說他為什麼還要提拔我？',
+    '大象曰：明出地上，晉。君子以自昭明德。',
+    '她後來成了那個主管的主管。主管說：我就知道這一天會到。她說：謝謝你當年還是提拔了我。真正的識才者，不怕被超過。'
+  ]},
+  { sym:'䷣', n:36, name:'明夷', tag:'韜光養晦', hex:'明夷：利艱貞', story:[
+    '那段時間他說的最多的話是：沒事。其實有事，很多事。公司要倒，感情要散，父親病了。但他對每個人說：沒事。他說：說了有什麼用，說了他們也擔心，我一個人擔心夠了。',
+    '明夷卦是光入地中，光明受傷，是黑暗中藏光的時候。文王被囚，以此自守，在最艱難的處境中，智者把光藏起來，等待時機。',
+    '他把每件事一件一件處理，沒有跟人說，也沒有等人來救。六個月後，最難的那一關過去了。',
+    '象曰：明入地中，明夷。君子以蒞眾，用晦而明。',
+    '他後來才告訴身邊的人那六個月的事。朋友說：你怎麼不說？他說：說了你們會擔心，但你們的擔心解決不了問題。我說，是為了讓我好受，不是為了解決問題。那時候，我沒心情讓自己好受。'
+  ]},
+  { sym:'䷤', n:37, name:'家人', tag:'家道之本', hex:'家人：利女貞', story:[
+    '他們家的規矩只有一條：吃晚飯要全家在場。不管多忙，不管發生什麼事，晚飯時間，每個人都要在桌上。三個孩子長大後說：那頓飯不是吃飯，是報到。',
+    '家人卦說的是家道，男女各有其正，家中有序，則家業興旺。家道的核心不是規矩，是每個人在家裡感覺到自己是被需要的、被看見的。',
+    '孩子們成年後，各自有了自己的家，但還是保留了這個規矩。其中一個孩子說：我不知道一起吃飯有什麼魔力，就是覺得，吃完飯，什麼事都沒那麼大了。',
+    '彖曰：家人，女正位乎內，男正位乎外。男女正，天地之大義也。',
+    '那一桌飯，吃了三代。'
+  ]},
+  { sym:'䷥', n:38, name:'睽', tag:'異中求同', hex:'睽：小事吉', story:[
+    '她和她的妹妹，從來沒有一件事是一樣的。姊姊喜歡安靜，妹妹喜歡熱鬧。姊姊是工程師，妹妹是演員。姊姊的家整齊得像樣品屋，妹妹的家亂得找不到地方坐。',
+    '睽卦是火在上、澤在下，火往上燃，澤往下流，兩者相背。但睽卦同時說：小事吉——小事可以求同，大事卻可能因為各異其趣而各臻其美。',
+    '她們兩個人誰也說服不了誰，吵了三十年，但每次有事，第一個打電話的，一定是對方。',
+    '彖曰：睽，火動而上，澤動而下。二女同居，其志不同行。',
+    '妹妹說：我姊跟我不一樣，所以我需要她。如果她跟我一樣，我就不需要她了。差異不是距離，有時候差異是連結。'
+  ]},
+  { sym:'䷦', n:39, name:'蹇', tag:'蹇難之處', hex:'蹇：利西南，不利東北。利見大人，貞吉', story:[
+    '那條路修了七年，每次快修好又塌。工程師換了三批，預算追加了五次。村民說：別修了，繞道走。縣長說：這條路不修，後面二十個村的人沒出路。',
+    '蹇卦是行路難，腳受傷了，步履蹣跚，但這不是要你停下，是要你改變走法。蹇難之時，回頭不是放棄，是尋找更好的路。',
+    '第七年，換了一個新的工程隊，繞開了那個年年塌方的地段，多走了三公里，路反而通了。',
+    '彖曰：蹇，難也，險在前也。見險而能止，知矣哉！',
+    '縣長說：我花了七年，才學會「繞」這個字。直的不行，不一定代表這件事不行，可能代表這條路不行。'
+  ]},
+  { sym:'䷧', n:40, name:'解', tag:'解困之道', hex:'解：利西南。無所往，其來復吉，有攸往，夙吉', story:[
+    '她說：我終於哭出來了。三年沒哭，不是不難過，是哭不出來。那個狀態讓她比難過更難過。直到有一天她一個人坐在浴缸裡，突然就哭了，哭了很久，哭完之後說：好多了。',
+    '解卦是雷雨之後，天地清明，萬物舒解。困住的東西終於鬆開了，不管是情緒、困境、還是長久壓著的事。解，不是解決，是解開、舒展。',
+    '她後來說：那次哭不是悲傷，是解凍。三年凍住的東西，在那個浴缸裡融了。',
+    '大象曰：雷雨作，解。君子以赦過宥罪。',
+    '有時候，允許自己解開，需要的勇氣不比撐著更少。'
+  ]},
+  { sym:'䷨', n:41, name:'損', tag:'損之以益', hex:'損：有孚，元吉，無咎，可貞', story:[
+    '他把房子賣了，去幫別人的孩子讀書。不是富有的人，他只是一個退休老師，存了一輩子的錢，加上賣房子的錢，夠讓二十個孩子念完大學。他說：我老了，房子留著沒用，給年輕人用。',
+    '損卦是減損，是自己少一點以益於他人。損之又損，以至於無，但損到最後，真正的收穫才顯現。損己益人，不是虧損，是一種流動。',
+    '他住進了社區的老人公寓，說那裡比他那棟空房子熱鬧多了。那二十個孩子每年過年都回來找他，叫他爺爺。',
+    '彖曰：損，損下益上，其道上行。損而有孚，元吉，無咎，可貞，利有攸往。',
+    '有人問他後悔嗎？他說：我後悔的是，早點賣就好了，至少可以幫到三十個。'
+  ]},
+  { sym:'䷩', n:42, name:'益', tag:'益而有道', hex:'益：利有攸往，利涉大川', story:[
+    '那個老師每次批改作業，都多寫一行字。不是評語，是一個問題，或一句鼓勵，或一個她讀過的相關書名。三十年，她批改了多少作業，就在多少本作業本裡多留了多少行字。',
+    '益卦是增益，是上者損以益下。真正的益，不是給對方他想要的，是給對方他需要的，而且給的方式讓對方知道自己被看見。',
+    '她退休了，學生回來看她，說：老師，你還記得你在我作業本裡寫的那本書嗎？我後來去讀了，讀了三遍。',
+    '彖曰：益，損上益下，民說無疆。自上下下，其道大光。',
+    '那一行字，可能是她花三十秒寫的，對那個學生卻是三十年的事。給，要給得準，給得看見人。'
+  ]},
+  { sym:'䷪', n:43, name:'夬', tag:'決斷之時', hex:'夬：揚于王庭，孚號有厲', story:[
+    '她想了三年，然後用三分鐘做了決定。那個決定是：離開。不是離開一份工作，是離開一段不對的關係，離開一個不適合自己的城市，離開一個她已經不是的自己。',
+    '夬卦是決斷，五陽決一陰，以陽剛的力量斷除陰邪，是最後關頭的突破。夬卦說：要說清楚，不能猶疑，但也不能用蠻力，要柔中帶剛。',
+    '那三年不是浪費，那三年是她把這件事從各個角度看透了，所以那三分鐘才能下手。',
+    '彖曰：夬，決也，剛決柔也。健而說，決而和。',
+    '她說：很多人以為猶豫是軟弱，但猶豫是為了確認，確認完了，你就不用再猶豫了。決斷之前先把自己想清楚，這是夬卦教的。'
+  ]},
+  { sym:'䷫', n:44, name:'姤', tag:'相遇之機', hex:'姤：女壯，勿用取女', story:[
+    '那次相遇是意外，改變了兩個人的一生。他在機場等誤點的班機，她坐在他旁邊充電，兩個人都在用同一款舊型號的手機，她說：你也不換嗎？他說：換了就找不到充電線了。',
+    '姤卦是相遇，是一陰初生，五陽與之相遇。遇到的東西不一定是好的，但遇到了就是遇到了，不能不對待。智者對每次相遇都認真，因為不知道哪次是關鍵的那次。',
+    '他們互換了電話，後來成了合夥人，把各自的事業合在一起，做出了比單獨做更好的東西。',
+    '彖曰：姤，遇也，柔遇剛也。',
+    '他們說：那次誤點，我們都很煩。但如果不誤點，就沒有後來了。所有的相遇，都是某種誤點帶來的。'
+  ]},
+  { sym:'䷬', n:45, name:'萃', tag:'聚合之象', hex:'萃：亨，王假有廟，利見大人，亨，利貞', story:[
+    '那個廣場每天早上有一百個老人在跳舞。沒有人號召，沒有人組織，從一個人，到三個人，到二十個人，到一百個人，自然而然地聚在一起。',
+    '萃卦是聚集，是人心歸一，是眾志成城。真正的聚集不靠強迫，靠的是共同的心，共同的需要，共同的去處。',
+    '廣場管理員問：誰是頭？每個人都搖頭。他說：你們是怎麼聚起來的？其中一個老太太說：就這樣了，這裡好，大家就來了。',
+    '彖曰：萃，聚也。順以說，剛中而應，故聚也。',
+    '最好的聚集，是各自選擇的相聚。一百個自願到來的人，比一千個被動員來的人更有力量。'
+  ]},
+  { sym:'䷭', n:46, name:'升', tag:'積累上升', hex:'升：元亨，用見大人，勿恤，南征吉', story:[
+    '他說：我是全班最慢的。讀書慢，學東西慢，連走路都比同學慢半步。老師說他會被落後，但他說：慢一點沒關係，我弄懂了才走。',
+    '升卦是一步一步往上走，地裡的樹木慢慢長高，不是一飛沖天，是踏實地往上。升而有積累，每一步都實在，這樣的高才站得穩。',
+    '他讀完研究所用了別人兩倍的時間，做完博士論文用了別人三倍的時間。但他的論文被引用了兩千次，他的學生說：老師講的東西我第一遍沒全懂，但每一遍都多懂一點。',
+    '大象曰：地中生木，升。君子以順德，積小以高大。',
+    '積小以高大——這六個字，他說是他的人生說明書。'
+  ]},
+  { sym:'䷮', n:47, name:'困', tag:'困而不窮', hex:'困：亨，貞大人吉，無咎，有言不信', story:[
+    '她說：那年我的帳戶剩下兩百塊。不是一個月兩百，是剩下兩百。她說這話的時候已經過了很多年，但說到那兩百塊的時候她還是沉默了一下。',
+    '困卦說的是困窘，澤上無水，連滋潤自己的水都沒有了。但困卦同時說：亨。困而亨，是說在最困的時候，人的精神反而可以自守。說話沒用，要用行動。',
+    '她說：那段時間我說什麼沒有人信，我就不說了，我就做。一塊一塊存回來，存回了一萬塊，我才說：我脫困了。',
+    '彖曰：困，剛揜也。險以說，困而不失其所，亨。',
+    '她說：那兩百塊是我人生最寶貴的兩百塊，不是因為珍貴，是因為從那裡走回來，我知道我可以再走一次。'
+  ]},
+  { sym:'䷯', n:48, name:'井', tag:'取之不盡', hex:'井：改邑不改井，無喪無得，往來井井', story:[
+    '那口井打了五百年，還在用。村子建了拆，拆了建，人來了走，走了又來。但那口井在原地，一直在原地。每一代人挑的是同一口井的水。',
+    '井卦說的是生命的泉源——改邑不改井。城鎮可以遷移，但養育人的那口井不遷移。人的根、人的滋養之源，也不因外在改變而消失。',
+    '老人說：這口井的水是祖先留下的，我們喝了，再留給後代喝。我們什麼都沒有，但我們有這口井。',
+    '彖曰：巽乎水而上水，井。井養而不窮也。',
+    '有人把那口井的水送去化驗，說礦物質豐富，對身體好。老人說：當然，這口井養了我們五百年了，它當然好。有些東西，時間本身就是證明。'
+  ]},
+  { sym:'䷰', n:49, name:'革', tag:'革故鼎新', hex:'革：己日乃孚，元亨利貞，悔亡', story:[
+    '他把工廠的生產線全換了。不是壞了，是太舊了跟不上時代。老員工說：這樣做太可惜了。他說：不換，更可惜。換掉的是機器，留下的是你們。',
+    '革卦是水火不相容，是革命、變革。革不是輕易為之的，但當舊的阻礙新的，革就是必然。革之後要穩，穩了才是真的革。',
+    '換完之後，他把每一個老員工都重新培訓，花了一年。有人說值嗎？他說：那些老員工帶著二十年的經驗，只要他們學會操作新機器，他們的價值是新員工的三倍。',
+    '彖曰：天地革而四時成，湯武革命，順乎天而應乎人，革之時大矣哉！',
+    '革，是為了讓值得留下的東西留下來。'
+  ]},
+  { sym:'䷱', n:50, name:'鼎', tag:'鼎革之象', hex:'鼎：元吉，亨', story:[
+    '她的廚房是家裡最神聖的地方。那口鍋是她外婆的，外婆傳給媽媽，媽媽傳給她。鍋身有一條細縫，她每次用之前都仔細擦一遍。她說：你得對它好，它才對你煮出來的東西好。',
+    '鼎卦是鼎，三足兩耳，是盛物之器，也是禮器。鼎的意義在於容納、調和、轉化——生食入鼎，熟食出鼎，鼎是一切轉化的中心。',
+    '她是廚師，她說：做菜不是技術，是溝通。你和食材溝通，食材和火溝通，火和時間溝通。你只是在其中傳話的人。',
+    '彖曰：鼎，象也。以木巽火，亨飪也。聖人亨以享上帝，而大亨以養聖賢。',
+    '那口有裂縫的鍋，她用了三十年，從沒壞過。有時候，裂縫不是缺陷，是用了很久的證明。'
+  ]},
+  { sym:'䷲', n:51, name:'震', tag:'震驚而省', hex:'震：亨，震來虩虩，笑言啞啞', story:[
+    '地震的時候，他在睡覺。搖醒之後，他的第一個反應是：找鞋。找到了鞋，穿好了，再下床。他說：那是我媽教的，地震找鞋，玻璃碎了不怕。',
+    '震卦是雷，是震動，是突如其來的衝擊。震來時讓人驚恐，但震卦的教訓是：震驚之後，笑言啞啞——過了最初的驚恐，仍然能繼續。震，是提醒，不是懲罰。',
+    '那次地震他家沒事，但他一個月都沒睡好。他說：地震讓我知道，你以為穩的，不一定穩。這個知道讓我很難受，也讓我不再理所當然地以為明天還在。',
+    '彖曰：震，亨。震來虩虩，恐致福也。',
+    '恐而後福——震卦的邏輯是，真正的驚嚇讓你清醒，清醒是福。'
+  ]},
+  { sym:'䷳', n:52, name:'艮', tag:'時止則止', hex:'艮：艮其背，不獲其身，行其庭，不見其人', story:[
+    '他學了十年的書法，最難的一課是：停筆。不是寫完了停，是知道什麼時候是最好的停筆處，那個停，讓整個字活了。他說：動的人人會，知道什麼時候不動，難。',
+    '艮卦是山，是止，是知道什麼時候停下來。時行則行，時止則止，動靜皆合其時，這才是艮卦的精要。',
+    '他的學生說：老師，我怎麼知道什麼時候該停？他說：你練夠了，你會感覺到。感覺不到，說明練不夠。',
+    '彖曰：艮，止也。時止則止，時行則行，動靜不失其時，其道光明。',
+    '世上有兩種人，一種是不知道什麼時候該停的人，一種是知道的人。後者比前者少很多。'
+  ]},
+  { sym:'䷴', n:53, name:'漸', tag:'循序漸進', hex:'漸：女歸吉，利貞', story:[
+    '大雁從南方飛回來的時候，她知道春天到了。她在院子裡種了十幾棵樹，每年看著葉子落光，每年等著葉子回來。她說：你急不來，它就是它的節奏。',
+    '漸卦是大雁循序遷徙——先到河邊，再到盤石，再到陸地，再到樹梢，再到高山。每一步都有它的次第，跳過哪一步都不行。',
+    '她的孩子說：媽，你怎麼這麼有耐心？她說：不是有耐心，是我知道急沒用。樹不會因為你急就長得快，孩子不會因為你急就長得好，事情不會因為你急就做得成。',
+    '彖曰：漸，之進也，女歸吉也。進得位，往有功也。進以正，可以正邦也。',
+    '漸進不是慢，是每一步都走在正確的地方。'
+  ]},
+  { sym:'䷵', n:54, name:'歸妹', tag:'嫁娶之義', hex:'歸妹：征凶，無攸利', story:[
+    '她說：那段婚姻我知道不對，但還是結了。不是被逼的，是那時候覺得：也許可以。結了之後，也許可以變成了也許不行，再後來變成了不行。',
+    '歸妹卦說的是不當其位的婚嫁，少女跟隨兄長出嫁，位置不正，所以征凶。這個卦不是說婚姻不好，是說不正當的起點，結局往往不好。',
+    '她離了婚，花了很多年平復。她說：我不後悔結，我只後悔早就知道不對還結。',
+    '彖曰：歸妹，天地之大義也。天地不交，而萬物不興。歸妹，人之終始也。',
+    '她後來跟很多準備結婚的朋友說：別因為差不多就結，結婚要因為對了才結。差不多的感情，過日子靠不住。'
+  ]},
+  { sym:'䷶', n:55, name:'豐', tag:'豐大之時', hex:'豐：亨，王假之，勿憂，宜日中', story:[
+    '那個夏天，他們一家人去了一個沒有訊號的島。兩週，沒有手機，沒有網路，只有海和彼此。他說那是他人生最豐滿的兩週。',
+    '豐卦是豐盛、盛大，雷電交作，光明極盛。豐卦的提醒是：日中則昃，月盈則食，最盛的時候，也是開始衰退的時候，要懂得善用這段豐盛。',
+    '他說：我那兩週什麼都沒做，但我和孩子說的話比之前一年加起來還多。',
+    '彖曰：豐，大也。明以動，故豐。',
+    '日中而照天下——豐的意義在於把豐盛的光散出去，不是獨享，是照亮。那個夏天，他把自己所有的時間都給了家人。這是他的豐。'
+  ]},
+  { sym:'䷷', n:56, name:'旅', tag:'旅行之道', hex:'旅：小亨，旅貞吉', story:[
+    '她一個人去了二十七個國家，從不跟團。有人問她一個人旅行怕不怕。她說：怕，但怕不是理由不去。',
+    '旅卦是旅人在異鄉，無所依附，身份輕浮。旅途中要謹慎，要能屈能伸，不可橫行，因為你是客，不是主。',
+    '她說：在自己的地方，你有很多身份，你是誰的孩子、誰的同事、誰的朋友。在外地，你只是你自己。這讓我知道，去掉所有身份之後，我是什麼樣的人。',
+    '彖曰：旅，小亨，柔得中乎外而順乎剛，止而麗乎明，是以小亨，旅貞吉也。',
+    '她說：我每次回家，都覺得更認識自己一點。旅行不是逃離，是去找一面能看清自己的鏡子。'
+  ]},
+  { sym:'䷸', n:57, name:'巽', tag:'柔順入微', hex:'巽：小亨，利有攸往，利見大人', story:[
+    '那個人說話從來不大聲。在會議上，他說話比別人都輕，但每次他一開口，所有人都靜下來聽。有人說：你有什麼魔法？他說：我沒有魔法，我只是不說廢話。',
+    '巽卦是風，是柔順、是滲透。風無形，但它穿過一切縫隙，無孔不入。柔不是軟弱，是另一種形式的穿透力。',
+    '他的談判技巧課程業界聞名。他說：最好的談判不讓對方感覺到你在談判。你讓對方說話，你聽，然後你找到他最在意的那個點，從那個點進去。',
+    '彖曰：重巽以申命，剛巽乎中正而志行，柔皆順乎剛，是以小亨，利有攸往，利見大人。',
+    '風不轟炸，風滲透。他的方式，是風的方式。'
+  ]},
+  { sym:'䷹', n:58, name:'兌', tag:'說悅之道', hex:'兌：亨，利貞', story:[
+    '她笑起來，整個房間都亮了。這不是比喻，是每個見過她笑的人都說的話。她說：我也不知道為什麼，我就是覺得，人活著，要找到值得笑的事。',
+    '兌卦是澤，是說悅，是喜悅。真正的悅不是表面的笑，是心中的暢然通達。兌卦說：悅要正，諂媚之悅是凶，真誠之悅是吉。',
+    '她說：有兩種快樂，一種是別人給你的快樂，一種是你自己長出來的快樂。前一種你要靠別人，後一種誰也拿不走。',
+    '彖曰：兌，說也。剛中而柔外，說以利貞，是以順乎天而應乎人。',
+    '她快樂不是因為日子順遂，她的日子也不全順遂。她說：我是選擇快樂的。這個選擇，我每天早上起床都選一次。'
+  ]},
+  { sym:'䷺', n:59, name:'渙', tag:'渙散復聚', hex:'渙：亨，王假有廟，利涉大川，利貞', story:[
+    '那個家族散了三十年，在一場葬禮上重聚。沒有人去找誰，一個消息傳出去，各地的人自己回來了。他們站在院子裡，認不出的多過認得出的，但都哭了。',
+    '渙卦是離散，風在水上，波瀾散開。但渙卦不只是離散，它的另一面是：散去隔閡，讓心意能流通。冰雪融化是渙，心中的隔閡消融也是渙。',
+    '他們重聚之後，有人說：早知道這樣，三十年前就該和好。有人說：你說的，但那時候誰也不肯先開口。',
+    '彖曰：渙，亨。剛來而不窮，柔得位乎外而上同。王假有廟，王乃在中也。',
+    '散聚皆是緣。散了三十年，聚了一個下午，那個下午，三十年的距離消失了。'
+  ]},
+  { sym:'䷻', n:60, name:'節', tag:'節制之道', hex:'節：亨，苦節不可貞', story:[
+    '她說：我花了四十年，才學會說「夠了」。不是不夠，是真的夠了，繼續加就是過了。食物夠了，錢夠了，話說夠了，關係也可以夠了。',
+    '節卦是節制，水在澤中，澤有邊際，水不溢出。節不是壓抑，是知道邊界在哪裡。苦節不可貞——過苦的節制，也是一種失去中道。',
+    '她說：我年輕的時候凡事要多，要更多，更好，更快。後來我發現「夠」才是最難達到的狀態。因為你要先知道自己真正需要什麼，才能知道什麼時候夠了。',
+    '彖曰：節，亨，剛柔分而剛得中。苦節不可貞，其道窮也。',
+    '四十年後，她知道了。她說那個知道，值得四十年。'
+  ]},
+  { sym:'䷼', n:61, name:'中孚', tag:'誠信感化', hex:'中孚：豚魚，吉，利涉大川，利貞', story:[
+    '那個法官說：你說的話我相信。不是因為有證據，是因為他說話的方式。不緊張，不閃躲，就是說了這件事，說完了就那樣等著。法官說：撒謊的人，說完了他自己也不安心；你說完了，你安心，我也安心。',
+    '中孚卦是內在的誠信，心中有孚，才能感化外物。連豚魚也能被誠信感化——說的是真誠的力量能及於無情之物，何況是人。',
+    '他說：我這輩子沒有說過假話，不是因為謹慎，是因為我記不住假話。我說了什麼，我下次還是說同樣的，因為我就是那樣想的。',
+    '彖曰：中孚，柔在內而剛得中，說而巽，孚乃化邦也。',
+    '誠信不是道德，是一種讓自己省力的活法。'
+  ]},
+  { sym:'䷽', n:62, name:'小過', tag:'小有過越', hex:'小過：亨，利貞，可小事，不可大事', story:[
+    '那封信，她寫了又刪，刪了又寫，最後寄出去的是第十七稿。那封信說的是：我做錯了一件小事，我想跟你道歉。就這樣，一封短信，她寫了三個月。',
+    '小過卦說的是小有過越，小鳥飛過，遺音留下。不是大過，是一點點越線，一點點過了頭。這樣的過，知錯能改，不傷大局，但不改，小過積累，也成大失。',
+    '對方收到信，打電話來說：謝謝你告訴我。就這樣，那件事就過去了。',
+    '彖曰：小過，小者過而亨也。過以利貞，與時行也。',
+    '她說：我花了三個月才道歉，加上對方用三秒鐘接受，合計三個月零三秒。那三個月是我的問題，那三秒是他的寬大。'
+  ]},
+  { sym:'䷾', n:63, name:'既濟', tag:'既成之後', hex:'既濟：亨小，利貞。初吉終亂', story:[
+    '那座橋終於建完了，通橋那天，所有人都來了。建了八年，兩任縣長，三個工程隊，八個橋樑工程師，七百個工人。通橋那天，橋上站滿了人，有人拍照，有人哭。',
+    '既濟卦是事情完成了，水火相交調和，諸爻皆得其位，是最完整的狀態。但既濟卦同時警示：初吉終亂——完成之後更要謹慎，因為已成之後，人容易鬆懈，鬆懈了，已成之物也會崩壞。',
+    '第一任縣長站在橋上說：橋建完了，接下來我們要把橋維護好。建橋難，維橋更難，因為維橋每天都要做，建橋做一次就夠了。',
+    '彖曰：既濟，亨，小者亨也。利貞，剛柔正而位當也。初吉，柔得中也；終止則亂，其道窮也。',
+    '完成是一個起點，不是終點。凡是真正重要的事，完成之後才真正開始。'
+  ]},
+  { sym:'䷿', n:64, name:'未濟', tag:'未成之望', hex:'未濟：亨，小狐汔濟，濡其尾，無攸利', story:[
+    '那本書，她沒有寫完。不是不想寫完，是她知道，寫完了就結束了。她說：我寧願這本書永遠在寫，永遠有下一章要寫，永遠有下一個想法要放進去。',
+    '未濟卦在六十四卦的最後，是事情尚未完成之象。易經以未濟終，不以既濟終，因為易的精神是：沒有終結，一切都在流動，一切都在轉化，下一個卦就在未濟之後。',
+    '她說：我年輕的時候以為有一天會把什麼事做完，然後就可以休息了。現在我知道，那個「完」是沒有的，生命就是未濟，就是永遠在往前走的一個東西。',
+    '彖曰：未濟，亨，柔得中也。小狐汔濟，未出中也。濡其尾，無攸利，不續終也。雖不當位，剛柔應也。',
+    '易經六十四卦，從乾到坤，從天到地，從初始到未完，走了一圈，又是另一個開始。最後的卦，不是結局，是下一個問題。你還有什麼想問的嗎？'
+  ]}
+];
+
+let currentHexIdx = 0;
+
+// Build grid
+function buildGrid() {
+  const grid = document.getElementById('hexGrid');
+  hexData.forEach((h, i) => {
+    const card = document.createElement('div');
+    card.className = 'hex-card';
+    card.dataset.idx = i;
+    card.dataset.name = h.name;
+    card.dataset.tag = h.tag;
+    card.innerHTML = `
+      <div class="card-symbol">${h.sym}</div>
+      <div class="card-num">第 ${h.n} 卦</div>
+      <div class="card-name">${h.name}</div>
+      <div class="card-subtitle">${h.tag}</div>
+    `;
+    card.onclick = () => openModal(i);
+    grid.appendChild(card);
+  });
+}
+
+function filterHex() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  document.querySelectorAll('.hex-card').forEach(c => {
+    const match = !q || c.dataset.name.includes(q) || c.dataset.tag.includes(q);
+    c.classList.toggle('hidden', !match);
+  });
+}
+
+function openModal(idx) {
+  currentHexIdx = idx;
+  const h = hexData[idx];
+  document.getElementById('mSymbol').textContent = h.sym;
+  document.getElementById('mNum').textContent = `第 ${h.n} 卦`;
+  document.getElementById('mName').textContent = h.name;
+  document.getElementById('mTagline').textContent = h.tag;
+  document.getElementById('mHexText').textContent = h.hex;
+
+  const storyEl = document.getElementById('mStory');
+  storyEl.innerHTML = h.story.map(p => {
+    if (p.includes('：') && (p.startsWith('初') || p.startsWith('九') || p.startsWith('六') || p.startsWith('上') || p.startsWith('彖') || p.startsWith('象') || p.startsWith('大象') || p.startsWith('用'))) {
+      return p.split('\n').map(line => `<div class="modal-yao">${line}</div>`).join('');
+    }
+    return `<p>${p}</p>`;
+  }).join('');
+
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === hexData.length - 1;
+
+  const overlay = document.getElementById('modalOverlay');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  overlay.scrollTop = 0;
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function closeModalIfOverlay(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+
+function navigateModal(dir) {
+  const next = currentHexIdx + dir;
+  if (next >= 0 && next < hexData.length) openModal(next);
+}
+
+// Navbar scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// Reveal on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Mobile menu
+function toggleMobile() {
+  const h = document.getElementById('hamburger');
+  const m = document.getElementById('mobileMenu');
+  h.classList.toggle('open');
+  m.classList.toggle('open');
+  document.body.style.overflow = m.classList.contains('open') ? 'hidden' : '';
+}
+function closeMobile() {
+  document.getElementById('hamburger').classList.remove('open');
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// Loader
+window.addEventListener('load', () => {
+  buildGrid();
+  // re-observe after grid built
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1800);
+});
+
+// Keyboard nav in modal
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('modalOverlay').classList.contains('open')) return;
+  if (e.key === 'Escape') closeModal();
+  if (e.key === 'ArrowLeft') navigateModal(-1);
+  if (e.key === 'ArrowRight') navigateModal(1);
+});
+</script>
+</body>
+</html>
